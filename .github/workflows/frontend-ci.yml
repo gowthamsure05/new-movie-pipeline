@@ -63,7 +63,7 @@ jobs:
       run:
         working-directory: starter/frontend
     env:
-      REACT_APP_MOVIE_API_URL: 'http://localhost:5000'
+      REACT_APP_MOVIE_API_URL: 'http://a3231b31fe19b42b6bd3480325489d67-1875520374.us-east-1.elb.amazonaws.com'
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
