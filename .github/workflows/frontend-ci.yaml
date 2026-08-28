@@ -1,4 +1,4 @@
-name: Frontend CI
+name: Frontend Continuous Integration
 
 on:
   pull_request:
@@ -15,6 +15,7 @@ jobs:
     defaults:
       run:
         working-directory: starter/frontend
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -25,6 +26,14 @@ jobs:
           node-version-file: starter/frontend/.nvmrc
           cache: 'npm'
           cache-dependency-path: starter/frontend/package-lock.json
+
+      - name: Restore npm cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-frontend-npm-${{ hashFiles('starter/frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-frontend-npm-
 
       - name: Install Dependencies
         run: npm ci
@@ -38,6 +47,7 @@ jobs:
     defaults:
       run:
         working-directory: starter/frontend
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -49,28 +59,58 @@ jobs:
           cache: 'npm'
           cache-dependency-path: starter/frontend/package-lock.json
 
+      - name: Restore npm cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-frontend-npm-${{ hashFiles('starter/frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-frontend-npm-
+
       - name: Install Dependencies
         run: npm ci
 
       - name: Run Tests
-        run: CI=true npm test
+        run: npm run test
 
   build:
-    name: Build Frontend Docker Image
+    name: Build Frontend
     runs-on: ubuntu-latest
     needs: [lint, test]
     defaults:
       run:
         working-directory: starter/frontend
+
     env:
       REACT_APP_MOVIE_API_URL: 'http://a3231b31fe19b42b6bd3480325489d67-1875520374.us-east-1.elb.amazonaws.com'
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: starter/frontend/.nvmrc
+          cache: 'npm'
+          cache-dependency-path: starter/frontend/package-lock.json
+
+      - name: Restore npm cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-frontend-npm-${{ hashFiles('starter/frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-frontend-npm-
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Tests
+        run: npm run test
 
       - name: Build Docker Image
         run: |
           docker build \
             --build-arg REACT_APP_MOVIE_API_URL=${{ env.REACT_APP_MOVIE_API_URL }} \
             --tag mp-frontend:latest .
-
